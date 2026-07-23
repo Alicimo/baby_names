@@ -1,0 +1,1 @@
+"""Baby name ranking application."""

@@ -36,7 +36,7 @@ The first start normalizes, deduplicates, and imports both files. Once `data/bab
 | `ELO_SIMILARITY_WINDOW` | `150` | Nearby-rating pairing window |
 | `RANDOM_PAIR_PROBABILITY` | `0.15` | Chance of a broad random pairing |
 | `RECENT_NAME_COOLDOWN` | `2` | Recent comparisons to deprioritize |
-| `SECRET_KEY` | development value | Signs browser session cookies |
+| `SECRET_KEY` | random per process | Signs browser session cookies |
 
 Set a private, random `SECRET_KEY` on any shared deployment. Configuration changes to Elo behavior apply on restart; `INITIAL_ELO` only affects a new, empty database.
 

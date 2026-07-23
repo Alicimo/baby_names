@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from sqlmodel import Session, select
 
 from app.config import Settings
@@ -34,6 +35,11 @@ def test_imports_normalizes_and_deduplicates_both_files(tmp_path: Path) -> None:
     assert len(ratings) == 6
     assert {rating.person for rating in ratings} == set(Person)
     assert all(rating.rating == 1500 for rating in ratings)
+    with engine.connect() as connection:
+        stored_people = {
+            row[0] for row in connection.execute(text("SELECT person FROM namerating"))
+        }
+    assert stored_people == {"alistair", "sophie"}
 
 
 def test_does_not_reimport_when_database_has_names(tmp_path: Path) -> None:

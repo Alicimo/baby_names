@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from sqlmodel import Session, select
 
+from app.elo import combined_score
 from app.models import Name, NameRating, Person
 from app.routes.dependencies import get_request_session
 
@@ -29,7 +30,7 @@ def dashboard(
         rankings.append(
             {
                 "name": names[name_id].display_name,
-                "combined": (alistair + sophie) / 2,
+                "combined": combined_score(alistair, sophie),
                 "alistair": alistair,
                 "sophie": sophie,
             }

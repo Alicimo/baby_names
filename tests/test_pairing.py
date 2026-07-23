@@ -1,4 +1,5 @@
 import random
+from typing import Any
 
 from app.models import NameRating, Person
 from app.pairing import PairSelector
@@ -16,6 +17,14 @@ def rating(
         rating=score,
         comparison_count=comparisons,
     )
+
+
+class LastChoiceRandom:
+    def choice(self, sequence: list[Any]) -> Any:
+        return sequence[-1]
+
+    def random(self) -> float:
+        return 0
 
 
 def test_always_returns_two_different_names_for_active_person() -> None:
@@ -59,7 +68,7 @@ def test_broad_pairing_can_select_outside_similarity_window() -> None:
     selector = PairSelector(
         similarity_window=10,
         random_pair_probability=1,
-        rng=random.Random(4),
+        rng=LastChoiceRandom(),  # type: ignore[arg-type]
     )
 
     first, second = selector.select(
@@ -68,7 +77,7 @@ def test_broad_pairing_can_select_outside_similarity_window() -> None:
     )
 
     assert first == 1
-    assert second in {2, 3}
+    assert second == 3
 
 
 def test_recent_names_are_deprioritized() -> None:
@@ -79,3 +88,11 @@ def test_recent_names_are_deprioritized() -> None:
     second_pair = selector.select(ratings, Person.ALISTAIR)
 
     assert set(first_pair).isdisjoint(second_pair)
+
+
+def test_previously_seen_pair_remains_eligible() -> None:
+    selector = PairSelector(recent_name_cooldown=2, rng=random.Random(1))
+    ratings = [rating(1), rating(2)]
+
+    assert set(selector.select(ratings, Person.ALISTAIR)) == {1, 2}
+    assert set(selector.select(ratings, Person.ALISTAIR)) == {1, 2}

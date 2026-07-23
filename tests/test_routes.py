@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -126,8 +127,63 @@ def test_invalid_or_replayed_vote_does_not_change_ratings(app_client) -> None:
     assert all(item.rating == 1500 and item.comparison_count == 0 for item in ratings)
 
     valid = {**invalid, "loser_name_id": loser_id}
+    original_cookie = client.cookies.get("session")
+    assert original_cookie is not None
     assert client.post("/compare", data=valid, follow_redirects=False).status_code == 303
+    client.cookies.set("session", original_cookie)
     assert client.post("/compare", data=valid).status_code == 400
+
+
+def test_vote_rejects_person_that_does_not_match_displayed_pair(app_client) -> None:
+    client, engine = app_client
+    comparison = client.get("/compare?person=sophie")
+    winner_id, loser_id = current_pair(comparison.text)
+
+    response = client.post(
+        "/compare",
+        data={
+            "person": "alistair",
+            "winner_name_id": winner_id,
+            "loser_name_id": loser_id,
+        },
+    )
+
+    assert response.status_code == 400
+    with Session(engine) as session:
+        ratings = session.exec(select(NameRating)).all()
+    assert all(item.rating == 1500 and item.comparison_count == 0 for item in ratings)
+
+
+def test_simultaneous_submissions_consume_comparison_once(app_client) -> None:
+    client, engine = app_client
+    comparison = client.get("/compare")
+    winner_id, loser_id = current_pair(comparison.text)
+    session_cookie = client.cookies.get("session")
+    assert session_cookie is not None
+    vote = {
+        "person": "alistair",
+        "winner_name_id": winner_id,
+        "loser_name_id": loser_id,
+    }
+
+    def submit() -> int:
+        concurrent_client = TestClient(client.app)
+        concurrent_client.cookies.set("session", session_cookie)
+        return concurrent_client.post("/compare", data=vote, follow_redirects=False).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        statuses = sorted(executor.map(lambda _: submit(), range(2)))
+
+    assert statuses == [303, 400]
+    with Session(engine) as session:
+        ratings = session.exec(
+            select(NameRating).where(
+                NameRating.person == Person.ALISTAIR,
+                NameRating.name_id.in_([winner_id, loser_id]),
+            )
+        ).all()
+    assert sum(item.comparison_count for item in ratings) == 2
+    assert sum(item.win_count for item in ratings) == 1
 
 
 def test_returning_to_dashboard_records_no_vote(app_client) -> None:

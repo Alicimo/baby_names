@@ -1,4 +1,4 @@
-import logging
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -29,10 +29,10 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         app_engine.dispose()
 
     application = FastAPI(title="Baby Name Ranker", lifespan=lifespan)
-    application.add_middleware(SessionMiddleware, secret_key=app_settings.secret_key)
+    session_secret = app_settings.secret_key or secrets.token_urlsafe(32)
+    application.add_middleware(SessionMiddleware, secret_key=session_secret)
     application.state.settings = app_settings
     application.state.engine = app_engine
-    application.state.logger = logging.getLogger("baby_name_ranker")
     application.state.templates = Jinja2Templates(directory=APP_DIR / "templates")
     application.state.pair_selector = PairSelector(
         similarity_window=app_settings.elo_similarity_window,

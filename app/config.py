@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     elo_similarity_window: float = 150.0
     random_pair_probability: float = Field(default=0.15, ge=0, le=1)
     recent_name_cooldown: int = Field(default=2, ge=0)
-    secret_key: str = "change-me-on-a-shared-network"
+    secret_key: str | None = None
 
 
 @lru_cache

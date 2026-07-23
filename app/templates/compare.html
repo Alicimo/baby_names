@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Compare · Baby Name Ranker{% endblock %}
+{% block content %}
+<main>
+  <header>
+    <nav aria-label="Active voter">
+      <a href="/compare?person=alistair" aria-current="{{ 'page' if person.value == 'alistair' else 'false' }}">Alistair</a>
+      <a href="/compare?person=sophie" aria-current="{{ 'page' if person.value == 'sophie' else 'false' }}">Sophie</a>
+    </nav>
+    <a href="/">Rankings</a>
+  </header>
+  <section aria-label="Choose the name you prefer">
+    {% for winner, loser in [(first, second), (second, first)] %}
+    <form method="post" action="/compare">
+      <input type="hidden" name="person" value="{{ person.value }}">
+      <input type="hidden" name="winner_name_id" value="{{ winner.id }}">
+      <input type="hidden" name="loser_name_id" value="{{ loser.id }}">
+      <button class="vote-card" type="submit">{{ winner.display_name }}</button>
+    </form>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

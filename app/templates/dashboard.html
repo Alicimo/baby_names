@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Rankings · Baby Name Ranker{% endblock %}
+{% block content %}
+<main>
+  <h1>Names in the running</h1>
+  <a href="/compare">Start Comparing</a>
+  <table>
+    <thead><tr><th>Rank</th><th>Name</th><th>Combined</th><th>Alistair</th><th>Sophie</th></tr></thead>
+    <tbody>
+      {% for item in rankings %}
+      <tr>
+        <td>{{ loop.index }}</td><td>{{ item.name }}</td><td>{{ item.combined|round|int }}</td>
+        <td>{{ item.alistair|round|int }}</td><td>{{ item.sophie|round|int }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

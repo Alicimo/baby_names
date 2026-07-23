@@ -1,19 +1,44 @@
 {% extends "base.html" %}
-{% block title %}Rankings · Baby Name Ranker{% endblock %}
+{% block title %}Rankings | Baby Name Ranker{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
 {% block content %}
-<main>
-  <h1>Names in the running</h1>
-  <a href="/compare">Start Comparing</a>
-  <table>
-    <thead><tr><th>Rank</th><th>Name</th><th>Combined</th><th>Alistair</th><th>Sophie</th></tr></thead>
-    <tbody>
-      {% for item in rankings %}
-      <tr>
-        <td>{{ loop.index }}</td><td>{{ item.name }}</td><td>{{ item.combined|round|int }}</td>
-        <td>{{ item.alistair|round|int }}</td><td>{{ item.sophie|round|int }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<main class="dashboard-shell">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">The shortlist</p>
+      <h1>Names in the running</h1>
+    </div>
+    <p class="lede">Two opinions, one shared top ten.</p>
+  </header>
+
+  <section class="ranking-card" aria-labelledby="ranking-title">
+    <div class="ranking-card__heading">
+      <h2 id="ranking-title">Current ranking</h2>
+      <span>Combined Elo</span>
+    </div>
+    <div class="ranking-table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Combined</th><th scope="col">Alistair</th><th scope="col">Sophie</th></tr>
+        </thead>
+        <tbody>
+          {% for item in rankings %}
+          <tr>
+            <td class="rank-cell"><span>{{ loop.index }}</span></td>
+            <th scope="row" class="name-cell">{{ item.name }}</th>
+            <td class="score-cell combined-cell">{{ item.combined|round|int }}</td>
+            <td class="score-cell">{{ item.alistair|round|int }}</td>
+            <td class="score-cell">{{ item.sophie|round|int }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <a class="start-button" href="/compare">
+    <span>Start Comparing</span>
+    <span aria-hidden="true">&rarr;</span>
+  </a>
 </main>
 {% endblock %}

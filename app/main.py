@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import Engine
 from starlette.middleware.sessions import SessionMiddleware
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         random_pair_probability=app_settings.random_pair_probability,
         recent_name_cooldown=app_settings.recent_name_cooldown,
     )
+    application.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
     application.include_router(dashboard.router)
     application.include_router(comparison.router)
     return application

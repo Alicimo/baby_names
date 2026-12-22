@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "sqlite:///data/baby_names.db"
-    alistair_names_file: Path = Path("data/alistair.txt")
-    sophie_names_file: Path = Path("data/sophie.txt")
+    person_a_names_file: Path = Path("data/person_a.txt")
+    person_b_names_file: Path = Path("data/person_b.txt")
     initial_elo: float = 1500.0
     k_factor: float = 32.0
     elo_similarity_window: float = 150.0

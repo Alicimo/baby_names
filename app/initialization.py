@@ -28,8 +28,8 @@ def initialize_database(engine: Engine, settings: Settings) -> None:
 
             normalized_names = sorted(
                 set(
-                    _read_names(settings.alistair_names_file)
-                    + _read_names(settings.sophie_names_file)
+                    _read_names(settings.person_a_names_file)
+                    + _read_names(settings.person_b_names_file)
                 )
             )
             if len(normalized_names) < 2:

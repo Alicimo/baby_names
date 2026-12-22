@@ -19,7 +19,7 @@
     <div class="ranking-table-wrap">
       <table>
         <thead>
-          <tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Combined</th><th scope="col">Alistair</th><th scope="col">Sophie</th></tr>
+          <tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Combined</th><th scope="col">Person A</th><th scope="col">Person B</th></tr>
         </thead>
         <tbody>
           {% for item in rankings %}
@@ -27,8 +27,8 @@
             <td class="rank-cell"><span>{{ loop.index }}</span></td>
             <th scope="row" class="name-cell">{{ item.name }}</th>
             <td class="score-cell combined-cell">{{ item.combined|round|int }}</td>
-            <td class="score-cell">{{ item.alistair|round|int }}</td>
-            <td class="score-cell">{{ item.sophie|round|int }}</td>
+            <td class="score-cell">{{ item.person_a|round|int }}</td>
+            <td class="score-cell">{{ item.person_b|round|int }}</td>
           </tr>
           {% endfor %}
         </tbody>

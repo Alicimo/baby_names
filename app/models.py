@@ -6,8 +6,8 @@ from sqlmodel import Field, SQLModel
 
 
 class Person(StrEnum):
-    ALISTAIR = "alistair"
-    SOPHIE = "sophie"
+    A = "person_a"
+    B = "person_b"
 
 
 class Name(SQLModel, table=True):

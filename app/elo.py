@@ -15,5 +15,5 @@ def updated_ratings(
     )
 
 
-def combined_score(alistair_rating: float, sophie_rating: float) -> float:
-    return (alistair_rating + sophie_rating) / 2
+def combined_score(person_a_rating: float, person_b_rating: float) -> float:
+    return (person_a_rating + person_b_rating) / 2

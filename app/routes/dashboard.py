@@ -23,16 +23,16 @@ def dashboard(
 
     rankings = []
     for name_id, ratings in ratings_by_name.items():
-        if Person.ALISTAIR not in ratings or Person.SOPHIE not in ratings:
+        if Person.A not in ratings or Person.B not in ratings:
             continue
-        alistair = ratings[Person.ALISTAIR]
-        sophie = ratings[Person.SOPHIE]
+        person_a = ratings[Person.A]
+        person_b = ratings[Person.B]
         rankings.append(
             {
                 "name": names[name_id].display_name,
-                "combined": combined_score(alistair, sophie),
-                "alistair": alistair,
-                "sophie": sophie,
+                "combined": combined_score(person_a, person_b),
+                "person_a": person_a,
+                "person_b": person_b,
             }
         )
 

@@ -19,7 +19,7 @@ logger = logging.getLogger("baby_name_ranker")
 
 
 def _active_person(request: Request, requested: str | None = None) -> Person:
-    value = requested or request.session.get("active_person", Person.ALISTAIR.value)
+    value = requested or request.session.get("active_person", Person.A.value)
     try:
         person = Person(value)
     except ValueError as exc:

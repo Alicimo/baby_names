@@ -5,14 +5,14 @@
 <main class="compare-shell">
   <header class="compare-header">
     <nav class="person-toggle" aria-label="Active voter">
-      <a href="/compare?person=alistair" {% if person.value == 'alistair' %}aria-current="page"{% endif %}>Alistair</a>
-      <a href="/compare?person=sophie" {% if person.value == 'sophie' %}aria-current="page"{% endif %}>Sophie</a>
+      <a href="/compare?person=person_a" {% if person.value == 'person_a' %}aria-current="page"{% endif %}>Person A</a>
+      <a href="/compare?person=person_b" {% if person.value == 'person_b' %}aria-current="page"{% endif %}>Person B</a>
     </nav>
     <a class="exit-link" href="/"><span aria-hidden="true">&larr;</span> Rankings</a>
   </header>
 
   <div class="compare-prompt">
-    <span>Voting as <strong>{{ person.value|title }}</strong></span>
+    <span>Voting as <strong>Person {{ person.name }}</strong></span>
     <span>Which feels right?</span>
   </div>
 

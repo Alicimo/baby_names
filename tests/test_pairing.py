@@ -9,7 +9,7 @@ def rating(
     name_id: int,
     score: float = 1500,
     comparisons: int = 0,
-    person: Person = Person.ALISTAIR,
+    person: Person = Person.A,
 ) -> NameRating:
     return NameRating(
         name_id=name_id,
@@ -30,9 +30,7 @@ class LastChoiceRandom:
 def test_always_returns_two_different_names_for_active_person() -> None:
     selector = PairSelector(rng=random.Random(1))
 
-    first, second = selector.select(
-        [rating(1), rating(2), rating(3, person=Person.SOPHIE)], Person.ALISTAIR
-    )
+    first, second = selector.select([rating(1), rating(2), rating(3, person=Person.B)], Person.A)
 
     assert first != second
     assert {first, second} == {1, 2}
@@ -43,7 +41,7 @@ def test_under_sampled_name_is_selected_first() -> None:
 
     first, _ = selector.select(
         [rating(1, comparisons=0), rating(2, comparisons=3), rating(3, comparisons=4)],
-        Person.ALISTAIR,
+        Person.A,
     )
 
     assert first == 1
@@ -58,7 +56,7 @@ def test_prefers_similar_opponent() -> None:
 
     pair = selector.select(
         [rating(1, 1500), rating(2, 1540, comparisons=1), rating(3, 1900, comparisons=1)],
-        Person.ALISTAIR,
+        Person.A,
     )
 
     assert pair == (1, 2)
@@ -73,7 +71,7 @@ def test_broad_pairing_can_select_outside_similarity_window() -> None:
 
     first, second = selector.select(
         [rating(1, 1500), rating(2, 1505, comparisons=1), rating(3, 1900, comparisons=1)],
-        Person.ALISTAIR,
+        Person.A,
     )
 
     assert first == 1
@@ -84,8 +82,8 @@ def test_recent_names_are_deprioritized() -> None:
     selector = PairSelector(recent_name_cooldown=1, rng=random.Random(1))
     ratings = [rating(name_id) for name_id in range(1, 5)]
 
-    first_pair = selector.select(ratings, Person.ALISTAIR)
-    second_pair = selector.select(ratings, Person.ALISTAIR)
+    first_pair = selector.select(ratings, Person.A)
+    second_pair = selector.select(ratings, Person.A)
 
     assert set(first_pair).isdisjoint(second_pair)
 
@@ -94,5 +92,5 @@ def test_previously_seen_pair_remains_eligible() -> None:
     selector = PairSelector(recent_name_cooldown=2, rng=random.Random(1))
     ratings = [rating(1), rating(2)]
 
-    assert set(selector.select(ratings, Person.ALISTAIR)) == {1, 2}
-    assert set(selector.select(ratings, Person.ALISTAIR)) == {1, 2}
+    assert set(selector.select(ratings, Person.A)) == {1, 2}
+    assert set(selector.select(ratings, Person.A)) == {1, 2}

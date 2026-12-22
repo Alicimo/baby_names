@@ -1,53 +1,35 @@
 # Baby Name Ranker
 
-A small, self-hosted FastAPI application for Alistair and Sophie to rank a shared pool of baby names through pairwise choices. Each voter has independent Elo ratings, while the dashboard shows a combined top ten.
+A small, self-hosted web application for two people to rank baby names
+through simple pairwise comparisons.
+
+<p align="center">
+  <img src="docs/voting-desktop.png" alt="Desktop voting screen with Jane and Emma side by side" width="640">
+</p>
 
 ## Features
 
-- Automatic one-time import from two text files
-- Independent Elo ratings with a K-factor of 32
-- Elo-aware pairing with under-sampled-name priority and recent-name cooldowns
-- Mobile-first, no-scroll comparison screen
-- Signed browser-session persistence for the active voter and current pair
-- Transactional vote updates with invalid and replayed pair rejection
-- Simple local deployment through `uv` with persistent SQLite storage
+- Independent Elo ratings for each person
+- Shared top ten ranked by average Elo
+- Smart pairing that prioritizes less frequently compared names
+- Mobile-friendly interface
+- Persistent SQLite storage
 
-## Local Setup
+## Getting Started
 
-Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
-1. Replace the starter names in `data/alistair.txt` and `data/sophie.txt`. Use one name per line.
-2. Install dependencies with `uv sync`.
-3. Optionally copy `.env.example` to `.env` and change the settings.
-4. Start the server with `uv run uvicorn app.main:app --reload`.
-5. Open `http://localhost:8000`.
+1. Replace the example names in `data/person_a.txt` and `data/person_b.txt`, one name per line.
+2. Start the application with `uv run uvicorn app.main:app`.
+3. Open http://localhost:8000.
 
-The first start normalizes, deduplicates, and imports both files. Once `data/baby_names.db` contains names, text-file changes are intentionally ignored. To restart with a different pool during development, stop the app and delete `data/baby_names.db` before starting it again. This erases all ratings.
+The application has no authentication and is intended for trusted networks.
 
 ## Configuration
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | `sqlite:///data/baby_names.db` | SQLAlchemy database URL |
-| `ALISTAIR_NAMES_FILE` | `data/alistair.txt` | First import file |
-| `SOPHIE_NAMES_FILE` | `data/sophie.txt` | Second import file |
-| `INITIAL_ELO` | `1500` | Rating assigned during import |
-| `K_FACTOR` | `32` | Elo update sensitivity |
-| `ELO_SIMILARITY_WINDOW` | `150` | Nearby-rating pairing window |
-| `RANDOM_PAIR_PROBABILITY` | `0.15` | Chance of a broad random pairing |
-| `RECENT_NAME_COOLDOWN` | `2` | Recent comparisons to deprioritize |
-| `SECRET_KEY` | random per process | Signs browser session cookies |
+Optional settings are documented in `.env.example`. Copy it to `.env` to customize.
+Set a private, random `SECRET_KEY` for shared deployments.
 
-Set a private, random `SECRET_KEY` on any shared deployment. Configuration changes to Elo behavior apply on restart; `INITIAL_ELO` only affects a new, empty database.
-
-## Development
-
-Run the automated checks:
-
-```sh
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-```
-
-The application intentionally stores no comparison history. A vote updates only each name's current rating and aggregate counters, so previous ratings cannot be replayed or reconstructed.
+Names are imported and deduplicated on first startup only.
+To start over, stop the application and delete `data/baby_names.db`.
+This permanently removes all ratings.
